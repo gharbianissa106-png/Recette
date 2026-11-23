@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -47,10 +49,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isActive = true;
 
+    /** @var Collection<int, Recipe> */
+    #[ORM\OneToMany(targetEntity: Recipe::class, mappedBy: 'author')]
+    private Collection $recipes;
+
+    /** @var Collection<int, Rating> */
+    #[ORM\OneToMany(targetEntity: Rating::class, mappedBy: 'user', orphanRemoval: true)]
+    private Collection $ratings;
+
+    /** @var Collection<int, Recipe> */
+    #[ORM\ManyToMany(targetEntity: Recipe::class, inversedBy: 'favoritedBy')]
+    #[ORM\JoinTable(name: 'user_favorite')]
+    private Collection $favorites;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->isActive = true;
+        $this->recipes = new ArrayCollection();
+        $this->ratings = new ArrayCollection();
+        $this->favorites = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -149,6 +167,45 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsActive(bool $isActive): static
     {
         $this->isActive = $isActive;
+
+        return $this;
+    }
+
+    /** @return Collection<int, Recipe> */
+    public function getRecipes(): Collection
+    {
+        return $this->recipes;
+    }
+
+    /** @return Collection<int, Rating> */
+    public function getRatings(): Collection
+    {
+        return $this->ratings;
+    }
+
+    /** @return Collection<int, Recipe> */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function hasFavorite(Recipe $recipe): bool
+    {
+        return $this->favorites->contains($recipe);
+    }
+
+    public function addFavorite(Recipe $recipe): static
+    {
+        if (!$this->favorites->contains($recipe)) {
+            $this->favorites->add($recipe);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Recipe $recipe): static
+    {
+        $this->favorites->removeElement($recipe);
 
         return $this;
     }
