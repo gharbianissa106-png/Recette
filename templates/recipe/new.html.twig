@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle recette{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Nouvelle recette</h1>
+    {{ include('recipe/_form.html.twig', {button_label: 'Publier la recette'}) }}
+{% endblock %}

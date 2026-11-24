@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <span class="badge text-bg-secondary">{{ recipe.category.name }}</span>
+            <span class="badge text-bg-info">{{ recipe.difficulty.label }}</span>
+            <h1 class="h2 mt-2">{{ recipe.title }}</h1>
+            <p class="text-muted mb-0">Par {{ recipe.author.username }} · {{ recipe.createdAt|date('d/m/Y') }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if is_granted('RECIPE_EDIT', recipe) %}
+                <a href="{{ path('app_recipe_edit', {id: recipe.id}) }}" class="btn btn-outline-primary btn-sm">Modifier</a>
+            {% endif %}
+            {% if is_granted('RECIPE_DELETE', recipe) %}
+                <form method="post" action="{{ path('app_recipe_delete', {id: recipe.id}) }}"
+                      onsubmit="return confirm('Supprimer cette recette ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ recipe.id) }}">
+                    <button class="btn btn-outline-danger btn-sm">Supprimer</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="lead">{{ recipe.description }}</p>
+
+    <ul class="list-inline text-muted">
+        <li class="list-inline-item">Préparation : {{ recipe.preparationTime }} min</li>
+        <li class="list-inline-item">Cuisson : {{ recipe.cookingTime }} min</li>
+        <li class="list-inline-item">Pour {{ recipe.servings }} personne(s)</li>
+        <li class="list-inline-item">
+            {% if recipe.averageRating is not null %}★ {{ recipe.averageRating }} / 5{% else %}Pas encore noté{% endif %}
+        </li>
+    </ul>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <h2 class="h5">Ingrédients</h2>
+            <ul class="list-group">
+                {% for line in recipe.recipeIngredients %}
+                    <li class="list-group-item">{{ line.quantity + 0 }} {{ line.unit }} {{ line.ingredient.name }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-8">
+            <h2 class="h5">Préparation</h2>
+            <div style="white-space: pre-line;">{{ recipe.steps }}</div>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-5">Avis ({{ recipe.ratings|length }})</h2>
+    {% for rating in recipe.ratings %}
+        <div class="border-bottom py-2">
+            <strong>{{ rating.user.username }}</strong> · {{ rating.value }}/5
+            {% if rating.comment %}<p class="mb-0">{{ rating.comment }}</p>{% endif %}
+        </div>
+    {% else %}
+        <p class="text-muted">Aucun avis pour le moment.</p>
+    {% endfor %}
+
+    <p class="mt-4"><a href="{{ path('app_recipe_index') }}">← Retour aux recettes</a></p>
+{% endblock %}

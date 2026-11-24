@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ recipe.title }}{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Modifier « {{ recipe.title }} »</h1>
+    {{ include('recipe/_form.html.twig', {button_label: 'Enregistrer'}) }}
+{% endblock %}

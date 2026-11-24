@@ -1,0 +1,67 @@
+{% import _self as helpers %}
+
+{% macro ingredient_row(line) %}
+    <div class="row g-2 mb-2 align-items-start ingredient-row">
+        <div class="col-md-5">{{ form_widget(line.ingredient) }}{{ form_errors(line.ingredient) }}</div>
+        <div class="col-md-3">{{ form_widget(line.quantity) }}{{ form_errors(line.quantity) }}</div>
+        <div class="col-md-3">{{ form_widget(line.unit) }}{{ form_errors(line.unit) }}</div>
+        <div class="col-md-1">
+            <button type="button" class="btn btn-outline-danger w-100 remove-ingredient" aria-label="Retirer">×</button>
+        </div>
+    </div>
+{% endmacro %}
+
+{{ form_start(form) }}
+    {{ form_row(form.title) }}
+    {{ form_row(form.description) }}
+    {{ form_row(form.steps) }}
+
+    <div class="row">
+        <div class="col-md-4">{{ form_row(form.preparationTime) }}</div>
+        <div class="col-md-4">{{ form_row(form.cookingTime) }}</div>
+        <div class="col-md-4">{{ form_row(form.servings) }}</div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">{{ form_row(form.difficulty) }}</div>
+        <div class="col-md-6">{{ form_row(form.category) }}</div>
+    </div>
+
+    <h2 class="h5 mt-3">Ingrédients</h2>
+    {{ form_errors(form.recipeIngredients) }}
+
+    <div id="ingredients"
+         data-prototype="{{ helpers.ingredient_row(form.recipeIngredients.vars.prototype)|e('html_attr') }}"
+         data-index="{{ form.recipeIngredients|length > 0 ? max(form.recipeIngredients|keys) + 1 : 0 }}">
+        {% for line in form.recipeIngredients %}
+            {{ helpers.ingredient_row(line) }}
+        {% endfor %}
+    </div>
+    {% do form.recipeIngredients.setRendered %}
+
+    <button type="button" id="add-ingredient" class="btn btn-outline-secondary btn-sm mb-4">+ Ajouter un ingrédient</button>
+
+    <div>
+        <button type="submit" class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+        <a href="{{ path('app_recipe_index') }}" class="btn btn-link">Annuler</a>
+    </div>
+{{ form_end(form) }}
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('ingredients');
+    let index = parseInt(container.dataset.index, 10);
+
+    document.getElementById('add-ingredient').addEventListener('click', () => {
+        const html = container.dataset.prototype.replace(/__name__/g, index);
+        index++;
+        container.insertAdjacentHTML('beforeend', html);
+    });
+
+    container.addEventListener('click', (event) => {
+        const button = event.target.closest('.remove-ingredient');
+        if (button) {
+            button.closest('.ingredient-row').remove();
+        }
+    });
+});
+</script>

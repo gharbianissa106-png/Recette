@@ -1,0 +1,27 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des recettes{% endblock %}
+
+{% block body %}
+    <h1>Nos recettes</h1>
+
+    <a href="{{ path('app_recipe_new') }}">Ajouter une recette</a>
+
+    {% if recipes is empty %}
+        <p>Aucune recette disponible.</p>
+    {% else %}
+        {% for recipe in recipes %}
+            <div>
+                <h2>{{ recipe.title }}</h2>
+                <p>{{ recipe.description }}</p>
+                <p>Temps de préparation : {{ recipe.preparationTime }} minutes</p>
+                <p>Temps de cuisson : {{ recipe.cookingTime }} minutes</p>
+                <p>Nombre de personnes : {{ recipe.servings }}</p>
+                <p>Difficulté : {{ recipe.difficulty.value }}</p>
+                <p>Catégorie : {{ recipe.category.name }}</p>
+            </div>
+            <hr>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

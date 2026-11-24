@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: RecipeRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -152,7 +153,25 @@ class Recipe
 
     /** @return Collection<int, User> */
     public function getFavoritedBy(): Collection { return $this->favoritedBy; }
-
+    
+    #[Assert\Callback]
+public function validateUniqueIngredients(ExecutionContextInterface $context): void
+{
+    $seen = [];
+    foreach ($this->recipeIngredients as $line) {
+        $id = $line->getIngredient()?->getId();
+        if ($id === null) {
+            continue;
+        }
+        if (isset($seen[$id])) {
+            $context->buildViolation('Un ingrédient ne peut apparaître qu\'une seule fois.')
+                ->atPath('recipeIngredients')
+                ->addViolation();
+            return;
+        }
+        $seen[$id] = true;
+    }
+}
     /** Note moyenne (null s'il n'y a aucune note). */
     public function getAverageRating(): ?float
     {
