@@ -10,11 +10,13 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Image;
 
 class RecipeType extends AbstractType
 {
@@ -58,12 +60,26 @@ class RecipeType extends AbstractType
                 'placeholder' => 'Choisir une catégorie',
                 'query_builder' => fn (CategoryRepository $r) => $r->createQueryBuilder('c')->orderBy('c.name', 'ASC'),
             ])
+            ->add('imageFile', FileType::class, [
+                'label' => 'Image (JPG, PNG ou WebP, 2 Mo max)',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['accept' => 'image/jpeg,image/png,image/webp'],
+                'constraints' => [
+                    new Image(
+                        maxSize: '2M',
+                        maxSizeMessage: 'L\'image est trop lourde ({{ size }} {{ suffix }}). Maximum : {{ limit }} {{ suffix }}.',
+                        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+                        mimeTypesMessage: 'Format non autorisé. Utilisez JPG, PNG ou WebP.',
+                    ),
+                ],
+            ])
             ->add('recipeIngredients', CollectionType::class, [
                 'entry_type' => RecipeIngredientType::class,
                 'entry_options' => ['label' => false],
                 'allow_add' => true,
                 'allow_delete' => true,
-                'by_reference' => false, // utilise addRecipeIngredient / removeRecipeIngredient
+                'by_reference' => false,
                 'label' => false,
             ])
         ;

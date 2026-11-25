@@ -1,27 +1,22 @@
-
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des recettes{% endblock %}
+{% block title %}Recettes{% endblock %}
 
 {% block body %}
-    <h1>Nos recettes</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Toutes les recettes</h1>
+        {% if is_granted('ROLE_USER') %}
+            <a href="{{ path('app_recipe_new') }}" class="btn btn-primary">Nouvelle recette</a>
+        {% endif %}
+    </div>
 
-    <a href="{{ path('app_recipe_new') }}">Ajouter une recette</a>
-
-    {% if recipes is empty %}
-        <p>Aucune recette disponible.</p>
-    {% else %}
+    <div class="row g-4">
         {% for recipe in recipes %}
-            <div>
-                <h2>{{ recipe.title }}</h2>
-                <p>{{ recipe.description }}</p>
-                <p>Temps de préparation : {{ recipe.preparationTime }} minutes</p>
-                <p>Temps de cuisson : {{ recipe.cookingTime }} minutes</p>
-                <p>Nombre de personnes : {{ recipe.servings }}</p>
-                <p>Difficulté : {{ recipe.difficulty.value }}</p>
-                <p>Catégorie : {{ recipe.category.name }}</p>
+            <div class="col-md-6 col-lg-4">
+                {{ include('recipe/_card.html.twig', {recipe: recipe}) }}
             </div>
-            <hr>
+        {% else %}
+            <p class="text-muted">Aucune recette pour le moment.</p>
         {% endfor %}
-    {% endif %}
+    </div>
 {% endblock %}

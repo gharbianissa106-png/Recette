@@ -4,5 +4,9 @@
 
 {% block body %}
     <h1 class="h3 mb-4">Modifier « {{ recipe.title }} »</h1>
+   {% if recipe.image %}
+    <p class="mb-1 text-muted small">Image actuelle (envoyer un nouveau fichier la remplace) :</p>
+    <img src="{{ asset('uploads/recipes/' ~ recipe.image) }}" alt="{{ recipe.title }}" class="img-thumbnail mb-3" style="max-height: 150px;">
+{% endif %}
     {{ include('recipe/_form.html.twig', {button_label: 'Enregistrer'}) }}
 {% endblock %}

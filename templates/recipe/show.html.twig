@@ -11,6 +11,16 @@
             <p class="text-muted mb-0">Par {{ recipe.author.username }} · {{ recipe.createdAt|date('d/m/Y') }}</p>
         </div>
         <div class="d-flex gap-2">
+            {% if is_granted('ROLE_USER') %}
+                <form method="post" action="{{ path('app_recipe_favorite', {id: recipe.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('favorite' ~ recipe.id) }}">
+                    {% if app.user.hasFavorite(recipe) %}
+                        <button class="btn btn-danger btn-sm" title="Retirer des favoris">♥ Favori</button>
+                    {% else %}
+                        <button class="btn btn-outline-danger btn-sm" title="Ajouter aux favoris">♡ Favori</button>
+                    {% endif %}
+                </form>
+            {% endif %}
             {% if is_granted('RECIPE_EDIT', recipe) %}
                 <a href="{{ path('app_recipe_edit', {id: recipe.id}) }}" class="btn btn-outline-primary btn-sm">Modifier</a>
             {% endif %}
@@ -24,6 +34,10 @@
         </div>
     </div>
 
+    {% if recipe.image %}
+        <img src="{{ asset('uploads/recipes/' ~ recipe.image) }}" alt="{{ recipe.title }}" class="img-fluid rounded mb-3" style="max-height: 400px;">
+    {% endif %}
+
     <p class="lead">{{ recipe.description }}</p>
 
     <ul class="list-inline text-muted">
@@ -31,7 +45,11 @@
         <li class="list-inline-item">Cuisson : {{ recipe.cookingTime }} min</li>
         <li class="list-inline-item">Pour {{ recipe.servings }} personne(s)</li>
         <li class="list-inline-item">
-            {% if recipe.averageRating is not null %}★ {{ recipe.averageRating }} / 5{% else %}Pas encore noté{% endif %}
+            {% if recipe.averageRating is not null %}
+                ★ {{ recipe.averageRating }} / 5 ({{ recipe.ratings|length }} avis)
+            {% else %}
+                Pas encore noté
+            {% endif %}
         </li>
     </ul>
 
@@ -51,6 +69,22 @@
     </div>
 
     <h2 class="h5 mt-5">Avis ({{ recipe.ratings|length }})</h2>
+
+    {% if ratingForm %}
+        <div class="card card-body mb-3">
+            <h3 class="h6">{{ ratingForm.vars.data.id ? 'Modifier ma note' : 'Noter cette recette' }}</h3>
+            {{ form_start(ratingForm) }}
+                {{ form_row(ratingForm.value) }}
+                {{ form_row(ratingForm.comment) }}
+                <button type="submit" class="btn btn-primary btn-sm">Enregistrer ma note</button>
+            {{ form_end(ratingForm) }}
+        </div>
+    {% elseif app.user and app.user.id == recipe.author.id %}
+        <p class="text-muted fst-italic">Vous ne pouvez pas noter votre propre recette.</p>
+    {% elseif not app.user %}
+        <p class="text-muted"><a href="{{ path('app_login') }}">Connectez-vous</a> pour noter cette recette.</p>
+    {% endif %}
+
     {% for rating in recipe.ratings %}
         <div class="border-bottom py-2">
             <strong>{{ rating.user.username }}</strong> · {{ rating.value }}/5

@@ -1,0 +1,29 @@
+<div class="card h-100 shadow-sm">
+    {% if recipe.image %}
+        <img src="{{ asset('uploads/recipes/' ~ recipe.image) }}" class="card-img-top" alt="{{ recipe.title }}" style="height: 180px; object-fit: cover;">
+    {% endif %}
+    <div class="card-body">
+        <span class="badge text-bg-secondary mb-2">{{ recipe.category.name }}</span>
+        <h2 class="h5 card-title">
+            <a href="{{ path('app_recipe_show', {id: recipe.id}) }}" class="stretched-link text-decoration-none">{{ recipe.title }}</a>
+        </h2>
+        <p class="card-text text-muted">
+            {{ recipe.description|slice(0, 100) }}{% if recipe.description|length > 100 %}…{% endif %}
+        </p>
+    </div>
+    <div class="card-footer small text-muted d-flex justify-content-between">
+        <span>{{ recipe.difficulty.label }} · {{ recipe.preparationTime + recipe.cookingTime }} min</span>
+        <span>
+            {% if recipe.averageRating is not null %}★ {{ recipe.averageRating }}{% else %}Pas encore noté{% endif %}
+        </span>
+    </div>
+    {% if removable|default(false) %}
+        <div class="card-footer bg-white position-relative" style="z-index: 2;">
+            <form method="post" action="{{ path('app_recipe_favorite', {id: recipe.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('favorite' ~ recipe.id) }}">
+                <input type="hidden" name="from" value="favorites">
+                <button class="btn btn-outline-danger btn-sm">♥ Retirer des favoris</button>
+            </form>
+        </div>
+    {% endif %}
+</div>

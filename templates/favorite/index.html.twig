@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes favoris{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Mes favoris</h1>
+
+    <div class="row g-4">
+        {% for recipe in recipes %}
+            <div class="col-md-6 col-lg-4">
+                {{ include('recipe/_card.html.twig', {recipe: recipe, removable: true}) }}
+            </div>
+        {% else %}
+            <p class="text-muted">
+                Vous n'avez pas encore de favoris.
+                <a href="{{ path('app_recipe_index') }}">Parcourir les recettes</a>
+            </p>
+        {% endfor %}
+    </div>
+{% endblock %}
