@@ -88,9 +88,13 @@
     {% for rating in recipe.ratings %}
         <div class="border-bottom py-2">
             <strong>{{ rating.user.username }}</strong> · {{ rating.value }}/5
-            {% if rating.comment %}<p class="mb-0">{{ rating.comment }}</p>{% endif %}
-        </div>
-    {% else %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <form method="post" action="{{ path('app_admin_rating_delete', {id: rating.id}) }}"
+                      onsubmit="return confirm('Supprimer cet avis ?');" class="d-inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_rating' ~ rating.id) }}">
+                    <button class="btn btn-link btn-sm text-danger p-0 ms-2">Supprimer</button>
+                </form>
+            {% endif %}
         <p class="text-muted">Aucun avis pour le moment.</p>
     {% endfor %}
 
